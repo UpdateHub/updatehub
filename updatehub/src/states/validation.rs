@@ -21,6 +21,27 @@ pub(super) struct Validation {
     pub(super) require_download: bool,
 }
 
+/// Checks the signature of `package` when the device has a public key.
+///
+/// Call this before the agent writes any file that the package describes.
+pub(super) fn validate_signature(
+    context: &Context,
+    package: &cloud::api::UpdatePackage,
+    sign: Option<&cloud::api::Signature>,
+) -> Result<()> {
+    let Some(key) = context.firmware.pub_key.as_ref() else {
+        info!("no signature key available on device, ignoring signature validation");
+        return Ok(());
+    };
+    let Some(sign) = sign else {
+        error!("missing signature key");
+        return Err(TransitionError::SignatureNotFound);
+    };
+
+    debug!("validating signature");
+    Ok(sign.validate(key, package).log_error_msg("uhupkg failed signature validation")?)
+}
+
 /// Implements the state change for State<Validation>.
 impl StateChangeImpl for Validation {
     fn name(&self) -> &'static str {
@@ -32,18 +53,10 @@ impl StateChangeImpl for Validation {
     }
 
     async fn handle(self, context: &mut Context) -> Result<(State, machine::StepTransition)> {
-        if let Some(key) = context.firmware.pub_key.as_ref() {
-            if let Some(sign) = self.sign.as_ref() {
-                debug!("validating signature");
-                sign.validate(key, &self.package)
-                    .log_error_msg("uhupkg failed signature validation")?;
-            } else {
-                error!("missing signature key");
-                return Err(super::TransitionError::SignatureNotFound);
-            }
-        } else {
-            info!("no signature key available on device, ignoring signature validation");
-        }
+        validate_signature(context, &self.package, self.sign.as_ref())?;
+        self.package
+            .validate_object_sha256sums()
+            .log_error_msg("uhupkg has an invalid object sha256sum")?;
 
         let inactive_installation_set = context
             .runtime_settings

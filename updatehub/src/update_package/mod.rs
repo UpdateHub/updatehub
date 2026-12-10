@@ -34,12 +34,21 @@ pub enum Error {
     #[from(ignore)]
     #[display("Install mode not accepted: {_0}")]
     IncompatibleInstallMode(#[error(not(source))] String),
+    #[from(ignore)]
+    #[display("Object sha256sum is not a SHA-256 hex digest: {_0:?}")]
+    InvalidObjectSha256sum(#[error(not(source))] String),
 }
 
 pub(crate) trait UpdatePackageExt {
     fn compatible_with(&self, firmware: &Metadata) -> Result<()>;
 
     fn validate_install_modes(&self, settings: &Settings, installation_set: Set) -> Result<()>;
+
+    /// Makes sure that the `sha256sum` of each object, in both installation
+    /// sets, is a 64-character hex digest. The agent uses this value as a
+    /// file name in the download directory, thus any other value can point
+    /// to a path outside of that directory.
+    fn validate_object_sha256sums(&self) -> Result<()>;
 
     fn objects(&self, installation_set: Set) -> &Vec<Object>;
 
@@ -77,6 +86,16 @@ impl UpdatePackageExt for UpdatePackage {
         }
 
         Ok(())
+    }
+
+    fn validate_object_sha256sums(&self) -> Result<()> {
+        let (set_a, set_b) = &self.inner.objects;
+        set_a
+            .iter()
+            .chain(set_b)
+            .map(object::Info::sha256sum)
+            .find(|sum| sum.len() != 64 || !sum.bytes().all(|b| b.is_ascii_hexdigit()))
+            .map_or(Ok(()), |sum| Err(Error::InvalidObjectSha256sum(sum.to_owned())))
     }
 
     fn objects(&self, installation_set: Set) -> &Vec<Object> {

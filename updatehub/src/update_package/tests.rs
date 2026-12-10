@@ -117,3 +117,22 @@ fn complete_object_file() {
         1
     );
 }
+
+#[test]
+fn object_sha256sum_validation() {
+    assert!(get_update_package().validate_object_sha256sums().is_ok());
+
+    for sum in [
+        "../escaped",
+        "/etc/passwd",
+        "c775e7b757ede630cd0aa1113bd102661ab38829ca52a6422ab782862f26864",
+        "c775e7b757ede630cd0aa1113bd102661ab38829ca52a6422ab782862f268646/",
+        "c775e7b757ede630cd0aa1113bd102661ab38829ca52a6422ab782862f26864/",
+        "",
+    ] {
+        match get_update_package_with_shasum(sum).validate_object_sha256sums() {
+            Err(Error::InvalidObjectSha256sum(s)) => assert_eq!(s, sum),
+            res => panic!("sha256sum {sum:?} was not rejected: {res:?}"),
+        }
+    }
+}
