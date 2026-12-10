@@ -693,17 +693,14 @@ exit 0
     // Even tho we don't update we start the mock for the probe performed on update
     let mut server = mockito::Server::new();
     let mocks = create_mock_server(&mut server, FakeServer::NoUpdate);
+    // Runtime settings in the v1 model
     let (mut session, setup) = Settings::default()
         .timeout(300)
         .validate_callback(validate_script)
         .booting_from_update()
         .server_address(server.url())
-        .init_server();
-
-    // Overwrite runtimesettings with a v1 model
-    std::fs::write(
-        &setup.runtime_settings.stored_path,
-        r"
+        .runtime_settings(
+            r"
 [Polling]
 LastPoll=2021-06-01T14:38:57-03:00
 FirstPoll=2021-05-01T13:33:33-03:00
@@ -714,8 +711,8 @@ ProbeASAP=false
 [Update]
 UpgradeToInstallation=1
 ",
-    )
-    .unwrap();
+        )
+        .init_server();
 
     let (output_server_trce, output_server_info) =
         get_output_server(&mut session, StopMessage::Polling(Polling::Disable));
@@ -783,16 +780,13 @@ fn v1_failed_from_v1_validation_callback() {
 exit 1
 ";
 
-    let (mut session, setup) = Settings::default()
+    // Runtime settings in the v1 model
+    let (mut session, _setup) = Settings::default()
         .timeout(300)
         .validate_callback(validate_script)
         .booting_from_update()
-        .init_server();
-
-    // Overwrite runtimesettings with a v1 model
-    std::fs::write(
-        &setup.runtime_settings.stored_path,
-        r"
+        .runtime_settings(
+            r"
 [Polling]
 LastPoll=2021-06-01T14:38:57-03:00
 FirstPoll=2021-05-01T13:33:33-03:00
@@ -803,8 +797,8 @@ ProbeASAP=false
 [Update]
 UpgradeToInstallation=0
 ",
-    )
-    .unwrap();
+        )
+        .init_server();
 
     let (output_server_trce, output_server_info) = get_output_server(
         &mut session,

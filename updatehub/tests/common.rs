@@ -40,6 +40,7 @@ pub struct Settings {
     state_change_callback: Option<&'static str>,
     validate_callback: Option<&'static str>,
     booting_from_update: bool,
+    runtime_settings: Option<&'static str>,
 }
 
 impl Default for Settings {
@@ -58,6 +59,7 @@ impl Default for Settings {
             state_change_callback: None,
             validate_callback: None,
             booting_from_update: false,
+            runtime_settings: None,
         }
     }
 }
@@ -93,6 +95,13 @@ impl Settings {
                 .expect("fail to convert the data to toml");
             std::fs::write(&setup.settings.stored_path, content)
                 .expect("fail to write the content on settings file");
+        }
+
+        // Write it before the agent starts, so the agent cannot read the
+        // default content first
+        if let Some(content) = self.runtime_settings {
+            std::fs::write(&setup.runtime_settings.stored_path, content)
+                .expect("fail to write the runtime settings file");
         }
 
         if let Some(config_file) = self.config_file {
@@ -159,6 +168,12 @@ impl Settings {
     #[must_use]
     pub fn booting_from_update(self) -> Self {
         Settings { booting_from_update: true, ..self }
+    }
+
+    /// Replaces the runtime settings file content before the agent starts.
+    #[must_use]
+    pub fn runtime_settings(self, content: &'static str) -> Self {
+        Settings { runtime_settings: Some(content), ..self }
     }
 }
 
