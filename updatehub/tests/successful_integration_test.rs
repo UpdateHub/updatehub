@@ -487,6 +487,7 @@ fn correct_config_remote_install() {
     insta::assert_snapshot!(output_server_info_2, @r###"
     <timestamp> INFO fetching update package directly from url: "http://127.0.0.1:[port]/some-direct-package-url"
     <timestamp> INFO installing local package: "<file>"
+    <timestamp> INFO no signature key available on device, ignoring signature validation
     <timestamp> INFO update package extracted: fake-test-package-01 (9fbf06c2ad11c611f1d5601d5daa13ea6b6f7bfd2ec32c935991684a80d6e1d0)
     <timestamp> INFO no signature key available on device, ignoring signature validation
     <timestamp> INFO installing update: fake-test-package-01 (9fbf06c2ad11c611f1d5601d5daa13ea6b6f7bfd2ec32c935991684a80d6e1d0)
@@ -517,6 +518,7 @@ fn correct_config_remote_install() {
     <timestamp> TRCE starting to handle 'prepare_local_install' state
     <timestamp> INFO installing local package: "<file>"
     <timestamp> DEBG successfuly uncompressed metadata file
+    <timestamp> INFO no signature key available on device, ignoring signature validation
     <timestamp> INFO update package extracted: fake-test-package-01 (9fbf06c2ad11c611f1d5601d5daa13ea6b6f7bfd2ec32c935991684a80d6e1d0)
     <timestamp> TRCE starting to handle 'validation' state
     <timestamp> INFO no signature key available on device, ignoring signature validation
@@ -549,6 +551,7 @@ fn correct_config_remote_install() {
     <timestamp> TRCE starting to handle 'prepare_local_install' state
     <timestamp> INFO installing local package: "<file>"
     <timestamp> DEBG successfuly uncompressed metadata file
+    <timestamp> INFO no signature key available on device, ignoring signature validation
     <timestamp> INFO update package extracted: fake-test-package-01 (9fbf06c2ad11c611f1d5601d5daa13ea6b6f7bfd2ec32c935991684a80d6e1d0)
     <timestamp> TRCE starting to handle 'validation' state
     <timestamp> INFO no signature key available on device, ignoring signature validation
