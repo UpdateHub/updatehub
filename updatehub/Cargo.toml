@@ -109,7 +109,7 @@ tokio = { version = "1", default-features = false, features = [
 tokio-take-seek = "0.1"
 toml = "1"
 url = "2"
-walkdir = "2"
+walkdir = "3"
 warp = { version = "0.4", features = ["server"] }
 
 [build-dependencies]
