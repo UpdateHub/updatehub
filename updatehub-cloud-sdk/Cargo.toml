@@ -40,5 +40,5 @@ tokio = { version = "1", default-features = false, features = [
 url = { version = "2", default-features = false }
 
 [dev-dependencies]
-mockito = "1"
+mockito = { version = "1", default-features = false, features = ["color"] }
 tempfile = "3"
